@@ -18,11 +18,15 @@ for subj in subjects:
         continue
 
     out_subj = os.path.join(OUTPUT_DIR, subj_name)
-    os.makedirs(out_subj, exist_ok=True)
-
     out_brain = os.path.join(out_subj, "T1_brain.nii.gz")
 
-    # ✅ CORRECT CPU FLAG
+    # ✅ SKIP if output already exists
+    if os.path.exists(out_brain):
+        print(f"✓ {subj_name} already processed, skipping.")
+        continue
+
+    os.makedirs(out_subj, exist_ok=True)
+
     cmd = [
         "hd-bet",
         "-i", t1_path,
@@ -30,7 +34,8 @@ for subj in subjects:
         "-device", "cpu"
     ]
 
-    print(f"Skull stripping {subj_name} on CPU...")
+    print(f"🔄 Processing {subj_name}...")
     subprocess.run(cmd)
+    print(f"✅ Completed {subj_name}")
 
-print("✅ Skull stripping DONE for all subjects (CPU mode)!")
+print("\n✅ Skull stripping DONE for all subjects (CPU mode)!")
